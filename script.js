@@ -1,491 +1,449 @@
-// ===================================
-// MODERN PORTFOLIO - JAVASCRIPT
-// ===================================
+(() => {
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const closeDrawerBtn = document.getElementById('closeDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const workRows = document.querySelectorAll('.work-row');
+    const workWinDomain = document.getElementById('workWinDomain');
+    const workWinLink = document.getElementById('workWinLink');
+    const workPreviewBody = document.getElementById('workPreviewBody');
+    const workPreviewImg = document.getElementById('workPreviewImg');
+    const workPreviewRole = document.getElementById('workPreviewRole');
+    const workPreviewTitle = document.getElementById('workPreviewTitle');
+    const workPreviewOutcome = document.getElementById('workPreviewOutcome');
+    const workPreviewDesc = document.getElementById('workPreviewDesc');
+    const workPreviewDiagram = document.getElementById('workPreviewDiagram');
+    const workPreviewTags = document.getElementById('workPreviewTags');
+    const apiTabs = document.querySelectorAll('.win-item');
+    const apiWinUrl = document.getElementById('apiWinUrl');
+    const apiWinStatus = document.getElementById('apiWinStatus');
+    const apiWinCode = document.getElementById('apiWinCode');
+    const systemTabs = document.querySelectorAll('.system-tab');
+    const sysWinTitle = document.getElementById('sysWinTitle');
+    const sysWinStatus = document.getElementById('sysWinStatus');
+    const sysWinBody = document.getElementById('sysWinBody');
+    const apiCopyBtn = document.getElementById('apiCopyBtn');
+    const scrollProgress = document.getElementById('scrollProgress');
+    const copyButtons = document.querySelectorAll('.copy-email-btn');
+    const contactForm = document.getElementById('contactForm');
+    const formStatus = document.getElementById('form-status');
 
-// Initialize AOS (Animate On Scroll)
-AOS.init({
-    duration: 800,
-    easing: 'ease-in-out',
-    once: true,
-    offset: 100
-});
-
-// ===== DOM ELEMENTS =====
-const header = document.querySelector('.header');
-const themeToggle = document.querySelector('.theme-toggle');
-const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
-const mobileNav = document.querySelector('.mobile-nav');
-const closeMenu = document.querySelector('.close-menu');
-const overlay = document.querySelector('.overlay');
-const mobileNavLinks = document.querySelectorAll('.mobile-nav-links a');
-const navLinks = document.querySelectorAll('.nav-link');
-const backToTop = document.getElementById('backToTop');
-const contactForm = document.getElementById('contactForm');
-const cursorDot = document.querySelector('[data-cursor-dot]');
-const cursorOutline = document.querySelector('[data-cursor-outline]');
-
-// ===== THEME TOGGLE =====
-function initTheme() {
-    const savedTheme = localStorage.getItem('theme');
-    // Default to dark mode if no preference is saved
-    if (savedTheme === 'dark' || !savedTheme) {
-        document.body.classList.add('dark-mode');
-        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
-    }
-}
-
-themeToggle.addEventListener('click', () => {
-    document.body.classList.toggle('dark-mode');
-    const isDark = document.body.classList.contains('dark-mode');
-
-    themeToggle.innerHTML = isDark
-        ? '<i class="fas fa-sun"></i>'
-        : '<i class="fas fa-moon"></i>';
-
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-});
-
-// ===== HEADER SCROLL EFFECT =====
-let lastScroll = 0;
-
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-
-    // Add scrolled class
-    if (currentScroll > 100) {
-        header.classList.add('scrolled');
-    } else {
-        header.classList.remove('scrolled');
+    // Theme
+    function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        body.classList.toggle('dark-mode', isDark);
+        if (themeToggle) {
+            themeToggle.innerHTML = isDark
+                ? '<i class="fas fa-sun" aria-hidden="true"></i>'
+                : '<i class="fas fa-moon" aria-hidden="true"></i>';
+        }
+        localStorage.setItem('theme', theme);
     }
 
-    // Show/hide back to top button
-    if (currentScroll > 500) {
-        backToTop.classList.add('show');
-    } else {
-        backToTop.classList.remove('show');
-    }
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    applyTheme(savedTheme);
 
-    lastScroll = currentScroll;
-});
-
-// ===== MOBILE MENU =====
-function openMobileMenu() {
-    mobileNav.classList.add('active');
-    overlay.classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeMobileMenu() {
-    mobileNav.classList.remove('active');
-    overlay.classList.remove('active');
-    document.body.style.overflow = '';
-}
-
-mobileMenuToggle.addEventListener('click', openMobileMenu);
-closeMenu.addEventListener('click', closeMobileMenu);
-overlay.addEventListener('click', closeMobileMenu);
-
-mobileNavLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        closeMobileMenu();
+    themeToggle?.addEventListener('click', () => {
+        applyTheme(body.classList.contains('dark-mode') ? 'light' : 'dark');
     });
-});
 
-// ===== SMOOTH SCROLL & ACTIVE NAV =====
-function updateActiveNav() {
-    const sections = document.querySelectorAll('section[id]');
-    const scrollY = window.pageYOffset;
+    // Mobile Drawer
+    function setDrawer(open) {
+        mobileDrawer?.classList.toggle('active', open);
+        drawerBackdrop?.classList.toggle('active', open);
+        mobileDrawer?.setAttribute('aria-hidden', String(!open));
+        mobileMenuToggle?.setAttribute('aria-expanded', String(open));
+        body.style.overflow = open ? 'hidden' : '';
+    }
 
-    sections.forEach(section => {
-        const sectionHeight = section.offsetHeight;
-        const sectionTop = section.offsetTop - 100;
-        const sectionId = section.getAttribute('id');
+    mobileMenuToggle?.addEventListener('click', () => setDrawer(true));
+    closeDrawerBtn?.addEventListener('click', () => setDrawer(false));
+    drawerBackdrop?.addEventListener('click', () => setDrawer(false));
+    mobileDrawer?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setDrawer(false));
+    });
 
-        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${sectionId}`) {
-                    link.classList.add('active');
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileDrawer?.classList.contains('active')) {
+            setDrawer(false);
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            themeToggle?.click();
+        }
+    });
+
+    // Interactive Selected Work Showcase
+    const projectData = {
+        tuba: {
+            url: 'https://tuba-t.com',
+            img: 'tuba.png',
+            alt: 'Tuba Real Estate platform',
+            role: 'BACKEND DEVELOPER / PROJECT MANAGER',
+            title: 'Tuba Real Estate',
+            outcome: '1,000+ Users · On-Time',
+            desc: 'Built and maintained the core Laravel backend and RESTful APIs powering property listings for 1,000+ active users, while coordinating frontend integration and milestone delivery.',
+            flow: ['Client App', 'Laravel API', 'MySQL'],
+            tags: ['Laravel', 'MySQL', 'RESTful API']
+        },
+        ejaabi: {
+            url: 'https://ejaabi.com',
+            img: 'ejabi.png',
+            alt: 'Ejaabi platform',
+            role: 'BACKEND DEVELOPER',
+            title: 'Ejaabi',
+            outcome: '30% Faster · 100% Uptime',
+            desc: 'Engineered scalable backend services and tuned PostgreSQL queries, cutting response times by 30% with reliable API data flow across the platform.',
+            flow: ['Frontend', 'Laravel API', 'PostgreSQL'],
+            tags: ['Laravel', 'PostgreSQL', 'API Integration']
+        },
+        tekcard: {
+            url: 'https://new.tekcard.net',
+            img: 'tekcard.png',
+            alt: 'Tekcard payment platform',
+            role: 'BACKEND DEVELOPER / PROJECT MANAGER',
+            title: 'Tekcard',
+            outcome: 'Secure Checkout',
+            desc: 'Designed secure Laravel API endpoints and integrated third-party payment gateways for seamless, verified user transactions.',
+            flow: ['Checkout', 'Laravel Auth', 'Payment Gateway'],
+            tags: ['Laravel', 'Payment Gateway', 'Security']
+        },
+        yhorg: {
+            url: 'https://yhorg.org',
+            img: 'yhg.png',
+            alt: 'YH Organization platform',
+            role: 'PROJECT MANAGER / BACKEND DEVELOPER',
+            title: 'YH Organization',
+            outcome: 'Award Winner',
+            desc: 'Led end-to-end planning, cross-functional team coordination, and core Laravel backend logic to hit every release milestone cleanly.',
+            flow: ['Sprint Plan', 'Laravel Core', 'Production'],
+            tags: ['Laravel', 'Project Management', 'Team Lead']
+        },
+        mediaid: {
+            url: 'https://mediaid.sa/ar',
+            img: 'media.png',
+            alt: 'MediaID platform',
+            role: 'BACKEND DEVELOPER',
+            title: 'MediaID',
+            outcome: 'High Traffic · Intl',
+            desc: 'Integrated third-party payment gateways and refactored database queries to support high-traffic international usage.',
+            flow: ['API Edge', 'Payments', 'Indexed SQL'],
+            tags: ['Laravel', 'Payment Integration', 'Optimization']
+        },
+        gvlc: {
+            url: 'https://gvlc.healthfortraining.com',
+            img: 'ccc.png',
+            alt: 'GVLC Health platform',
+            role: 'BACKEND DEVELOPER / PROJECT MANAGER',
+            title: 'GVLC Health',
+            outcome: 'Healthcare · Stabilized',
+            desc: 'Diagnosed and resolved critical backend failures in Laravel, stabilizing production uptime and improving overall page speed.',
+            flow: ['Diagnostics', 'Laravel Fix', 'Stable Prod'],
+            tags: ['Laravel', 'Bug Fixing', 'Optimization']
+        }
+    };
+
+    function selectProject(key) {
+        const data = projectData[key];
+        if (!data) return;
+
+        workRows.forEach((row) => {
+            const active = row.dataset.project === key;
+            row.classList.toggle('active', active);
+            row.setAttribute('aria-selected', String(active));
+        });
+
+        if (workWinDomain) workWinDomain.textContent = data.url;
+        if (workWinLink) workWinLink.href = data.url;
+        if (workPreviewImg) {
+            workPreviewImg.src = data.img;
+            workPreviewImg.alt = data.alt;
+        }
+        if (workPreviewRole) workPreviewRole.textContent = data.role;
+        if (workPreviewTitle) workPreviewTitle.textContent = data.title;
+        if (workPreviewOutcome) workPreviewOutcome.textContent = data.outcome;
+        if (workPreviewDesc) workPreviewDesc.textContent = data.desc;
+        if (workPreviewDiagram) {
+            workPreviewDiagram.innerHTML = data.flow
+                .map((step) => `<span class="diag-step">${step}</span>`)
+                .join('<span class="diag-line"></span>');
+        }
+        if (workPreviewTags) {
+            workPreviewTags.innerHTML = data.tags.map((t) => `<span class="chip">${t}</span>`).join('');
+        }
+        if (workPreviewBody) {
+            workPreviewBody.classList.remove('is-swapping');
+            void workPreviewBody.offsetWidth;
+            workPreviewBody.classList.add('is-swapping');
+        }
+    }
+
+    workRows.forEach((row) => {
+        row.addEventListener('click', () => {
+            if (row.dataset.project) selectProject(row.dataset.project);
+        });
+    });
+
+    // Project Filter Tabs
+    filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const filter = tab.dataset.filter;
+            filterTabs.forEach((t) => {
+                const active = t === tab;
+                t.classList.toggle('active', active);
+                t.setAttribute('aria-selected', String(active));
+            });
+
+            let firstVisible = null;
+            let activeStillVisible = false;
+
+            workRows.forEach((row) => {
+                const cats = (row.dataset.categories || '').split(' ');
+                const show = filter === 'all' || cats.includes(filter);
+                row.classList.toggle('is-hidden', !show);
+                if (show && !firstVisible) firstVisible = row.dataset.project;
+                if (show && row.classList.contains('active')) activeStillVisible = true;
+            });
+
+            if (!activeStillVisible && firstVisible) {
+                selectProject(firstVisible);
+            }
+        });
+    });
+
+    // Interactive Production API Window (Hero Option B)
+    const apiExamples = {
+        tuba: {
+            url: 'GET https://api.tuba-t.com/v1/properties',
+            status: '200 OK · 38ms',
+            code: `<span class="c-muted">// Production Architecture · Tuba Real Estate</span>\n{\n  "role": <span class="c-accent">"Backend Developer / Project Manager"</span>,\n  "stack": [<span class="c-accent">"Laravel"</span>, <span class="c-accent">"MySQL"</span>, <span class="c-accent">"RESTful API"</span>],\n  "scale": <span class="c-accent">"1,000+ active users"</span>,\n  "delivery": <span class="c-accent">"On-time milestone launch"</span>\n}`
+        },
+        tekcard: {
+            url: 'POST https://new.tekcard.net/api/v1/checkout',
+            status: '200 OK · 44ms',
+            code: `<span class="c-muted">// Payment Gateway Integration · Tekcard</span>\n{\n  "role": <span class="c-accent">"Backend Developer / Project Manager"</span>,\n  "stack": [<span class="c-accent">"Laravel"</span>, <span class="c-accent">"Payment Gateway"</span>, <span class="c-accent">"Security"</span>],\n  "flow": <span class="c-accent">"Signed webhooks + idempotent verification"</span>,\n  "status": <span class="c-accent">"Production verified"</span>\n}`
+        },
+        ejaabi: {
+            url: 'GET https://api.ejaabi.com/v1/catalog',
+            status: '200 OK · 29ms',
+            code: `<span class="c-muted">// Query Optimization · Ejaabi</span>\n{\n  "role": <span class="c-accent">"Backend Developer"</span>,\n  "stack": [<span class="c-accent">"Laravel"</span>, <span class="c-accent">"PostgreSQL"</span>, <span class="c-accent">"Indexed Queries"</span>],\n  "latency_gain": <span class="c-accent">"-30% response time"</span>,\n  "uptime": <span class="c-accent">"100%"</span>\n}`
+        },
+        mediaid: {
+            url: 'GET https://mediaid.sa/api/v1/orders',
+            status: '200 OK · 41ms',
+            code: `<span class="c-muted">// High-Traffic Platform · MediaID</span>\n{\n  "role": <span class="c-accent">"Backend Developer"</span>,\n  "stack": [<span class="c-accent">"Laravel"</span>, <span class="c-accent">"Payment Integration"</span>, <span class="c-accent">"SQL Tuning"</span>],\n  "region": <span class="c-accent">"International · Arabic / EN"</span>,\n  "throughput": <span class="c-accent">"High-concurrency ready"</span>\n}`
+        }
+    };
+
+    apiTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const key = tab.dataset.api;
+            const entry = key && apiExamples[key];
+            if (!entry) return;
+
+            apiTabs.forEach((t) => {
+                const active = t === tab;
+                t.classList.toggle('active', active);
+                t.setAttribute('aria-selected', String(active));
+            });
+
+            if (apiWinUrl) apiWinUrl.textContent = entry.url;
+            if (apiWinStatus) apiWinStatus.textContent = entry.status;
+            if (apiWinCode) {
+                apiWinCode.classList.remove('is-swapping');
+                void apiWinCode.offsetWidth;
+                apiWinCode.innerHTML = `<code>${entry.code}</code>`;
+                apiWinCode.classList.add('is-swapping');
+            }
+        });
+    });
+
+    // Copy JSON in Hero API Window
+    apiCopyBtn?.addEventListener('click', async () => {
+        const label = apiCopyBtn.querySelector('.copy-label');
+        const text = apiWinCode?.textContent || '';
+        if (!label || !text) return;
+
+        const original = label.textContent;
+        try {
+            await navigator.clipboard.writeText(text);
+            label.textContent = 'Copied ✓';
+        } catch {
+            label.textContent = 'Copy';
+        }
+        setTimeout(() => {
+            label.textContent = original;
+        }, 1600);
+    });
+
+    // Interactive Systems & Stack Inspector (#systems)
+    const systemExamples = {
+        backend: {
+            title: 'config/backend-architecture.json',
+            status: 'VERIFIED IN PROD',
+            desc: 'Clean RESTful architectures, third-party payment gateway integrations, role-based access control, and legacy production bug recovery.',
+            code: `<span class="c-muted">// Backend &amp; API Benchmarks</span>\n{\n  "primary_stack": [<span class="c-accent">"PHP 8"</span>, <span class="c-accent">"Laravel"</span>, <span class="c-accent">"RESTful APIs"</span>],\n  "secondary": [<span class="c-accent">"Java"</span>, <span class="c-accent">"Python"</span>],\n  "api_response_gain": <span class="c-accent">"-20% latency across e-commerce &amp; medical apps"</span>,\n  "integrations": [<span class="c-accent">"Payment Gateways"</span>, <span class="c-accent">"Signed Webhooks"</span>]\n}`
+        },
+        data: {
+            title: 'config/data-and-infra.json',
+            status: '-30% SQL LATENCY',
+            desc: 'Relational schema design, composite indexing, query refactoring, and reproducible Dockerized CI/CD pipelines.',
+            code: `<span class="c-muted">// Database &amp; DevOps Telemetry</span>\n{\n  "databases": [<span class="c-accent">"MySQL"</span>, <span class="c-accent">"PostgreSQL"</span>, <span class="c-accent">"Oracle"</span>],\n  "containers": [<span class="c-accent">"Docker"</span>, <span class="c-accent">"CI/CD"</span>, <span class="c-accent">"Git"</span>],\n  "automation": [<span class="c-accent">"n8n workflows"</span>],\n  "measured_impact": {\n    "query_retrieval": <span class="c-accent">"+30% faster"</span>,\n    "deploy_errors": <span class="c-accent">"-40%"</span>\n  }\n}`
+        },
+        pm: {
+            title: 'config/delivery-playbook.json',
+            status: '100% ON-TIME',
+            desc: 'Translating business requirements into sprint roadmaps, clear API contracts for frontend teams, and predictable releases.',
+            code: `<span class="c-muted">// Technical Project Management</span>\n{\n  "methodology": [<span class="c-accent">"Agile"</span>, <span class="c-accent">"Scrum"</span>],\n  "certifications": [<span class="c-accent">"Google PM"</span>, <span class="c-accent">"Agile PM"</span>],\n  "shipped_projects": <span class="c-accent">"10+ client systems"</span>,\n  "client_productivity": <span class="c-accent">"+25% improvement"</span>\n}`
+        }
+    };
+
+    systemTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const key = tab.dataset.system;
+            const entry = key && systemExamples[key];
+            if (!entry) return;
+
+            systemTabs.forEach((t) => {
+                const active = t === tab;
+                t.classList.toggle('active', active);
+                t.setAttribute('aria-selected', String(active));
+            });
+
+            if (sysWinTitle) sysWinTitle.textContent = entry.title;
+            if (sysWinStatus) sysWinStatus.textContent = entry.status;
+            if (sysWinBody) {
+                sysWinBody.classList.remove('is-swapping');
+                void sysWinBody.offsetWidth;
+                sysWinBody.innerHTML = `<p class="sys-desc">${entry.desc}</p><pre class="win-code"><code>${entry.code}</code></pre>`;
+                sysWinBody.classList.add('is-swapping');
+            }
+        });
+    });
+
+    // Copy Email
+    copyButtons.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const email = btn.dataset.email;
+            const label = btn.querySelector('.copy-label');
+            if (!email || !label) return;
+
+            const original = label.textContent;
+            try {
+                await navigator.clipboard.writeText(email);
+                label.textContent = 'Copied ✓';
+            } catch {
+                label.textContent = email;
+            }
+            setTimeout(() => {
+                label.textContent = original;
+            }, 1800);
+        });
+    });
+
+    // Active Nav on Scroll (rAF throttled)
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+    let ticking = false;
+
+    function updateActiveNav() {
+        const scrollY = window.scrollY + 120;
+        let currentId = sections[0]?.id || '';
+        for (const section of sections) {
+            if (scrollY >= section.offsetTop) {
+                currentId = section.id;
+            }
+        }
+        navLinks.forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+        });
+
+        if (scrollProgress) {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+            scrollProgress.style.transform = `scaleX(${ratio})`;
+        }
+
+        ticking = false;
+    }
+
+    // One-shot fast reveal observer
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    if ('IntersectionObserver' in window && revealEls.length) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    observer.unobserve(entry.target);
                 }
             });
-        }
-    });
-}
+        }, { threshold: 0.12 });
 
-window.addEventListener('scroll', updateActiveNav);
-
-// Smooth scroll for all anchor links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            const offsetTop = target.offsetTop - 80;
-            window.scrollTo({
-                top: offsetTop,
-                behavior: 'smooth'
-            });
-        }
-    });
-});
-
-// ===== BACK TO TOP =====
-backToTop.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
-});
-
-// ===== TYPING EFFECT =====
-const typingText = document.querySelector('.typing-text');
-const phrases = [
-    'Backend Developer',
-    'Project Manager',
-    'Laravel Expert',
-    'API Specialist',
-    'Database Optimizer'
-];
-
-let phraseIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
-let typingSpeed = 100;
-
-function type() {
-    const currentPhrase = phrases[phraseIndex];
-
-    if (isDeleting) {
-        typingText.textContent = currentPhrase.substring(0, charIndex - 1);
-        charIndex--;
-        typingSpeed = 50;
+        revealEls.forEach((el) => observer.observe(el));
     } else {
-        typingText.textContent = currentPhrase.substring(0, charIndex + 1);
-        charIndex++;
-        typingSpeed = 100;
+        revealEls.forEach((el) => el.classList.add('revealed'));
     }
 
-    if (!isDeleting && charIndex === currentPhrase.length) {
-        isDeleting = true;
-        typingSpeed = 2000; // Pause at end
-    } else if (isDeleting && charIndex === 0) {
-        isDeleting = false;
-        phraseIndex = (phraseIndex + 1) % phrases.length;
-        typingSpeed = 500; // Pause before next phrase
-    }
-
-    setTimeout(type, typingSpeed);
-}
-
-// Start typing effect
-if (typingText) {
-    setTimeout(type, 1000);
-}
-
-// ===== COUNTER ANIMATION =====
-function animateCounter(element, target, duration = 2000) {
-    let start = 0;
-    const increment = target / (duration / 16);
-
-    const timer = setInterval(() => {
-        start += increment;
-        if (start >= target) {
-            element.textContent = target;
-            clearInterval(timer);
-        } else {
-            element.textContent = Math.floor(start);
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            window.requestAnimationFrame(updateActiveNav);
+            ticking = true;
         }
-    }, 16);
-}
+    }, { passive: true });
+    updateActiveNav();
 
-// Animate counters when they come into view
-const observerOptions = {
-    threshold: 0.5,
-    rootMargin: '0px'
-};
+    // Contact Form (FormSubmit — works on static GitHub Pages)
+    const contactStatusBadge = document.querySelector('.contact-window .win-status');
 
-const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const target = parseInt(entry.target.getAttribute('data-count'));
-            animateCounter(entry.target, target);
-            counterObserver.unobserve(entry.target);
-        }
-    });
-}, observerOptions);
-
-document.querySelectorAll('.stat-number[data-count]').forEach(counter => {
-    counterObserver.observe(counter);
-});
-
-// ===== SKILL BARS ANIMATION =====
-const skillObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const progress = entry.target.getAttribute('data-progress');
-            entry.target.style.width = progress + '%';
-            skillObserver.unobserve(entry.target);
-        }
-    });
-}, observerOptions);
-
-document.querySelectorAll('.skill-progress').forEach(skill => {
-    skillObserver.observe(skill);
-});
-
-// ===== CUSTOM CURSOR =====
-if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let mouseX = 0;
-    let mouseY = 0;
-    let cursorX = 0;
-    let cursorY = 0;
-    let outlineX = 0;
-    let outlineY = 0;
-
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-
-    function animateCursor() {
-        // Smooth follow for dot
-        cursorX += (mouseX - cursorX) * 0.3;
-        cursorY += (mouseY - cursorY) * 0.3;
-
-        // Slower follow for outline
-        outlineX += (mouseX - outlineX) * 0.15;
-        outlineY += (mouseY - outlineY) * 0.15;
-
-        if (cursorDot) {
-            cursorDot.style.left = cursorX + 'px';
-            cursorDot.style.top = cursorY + 'px';
-        }
-
-        if (cursorOutline) {
-            cursorOutline.style.left = outlineX + 'px';
-            cursorOutline.style.top = outlineY + 'px';
-        }
-
-        requestAnimationFrame(animateCursor);
-    }
-
-    animateCursor();
-
-    // Scale cursor on hover
-    const hoverElements = document.querySelectorAll('a, button, .project-card, .skill-card');
-    hoverElements.forEach(el => {
-        el.addEventListener('mouseenter', () => {
-            if (cursorDot) cursorDot.style.transform = 'translate(-50%, -50%) scale(2)';
-            if (cursorOutline) cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
-        });
-
-        el.addEventListener('mouseleave', () => {
-            if (cursorDot) cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
-            if (cursorOutline) cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
-        });
-    });
-}
-
-// ===== CONTACT FORM =====
-if (contactForm) {
-    contactForm.addEventListener('submit', async (e) => {
+    contactForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
-
-        const formStatus = document.getElementById('form-status');
         const submitBtn = contactForm.querySelector('button[type="submit"]');
-        const originalBtnText = submitBtn.innerHTML;
+        if (!submitBtn || !formStatus) return;
 
-        // Show loading state
+        const originalHTML = submitBtn.innerHTML;
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Sending...</span><i class="fas fa-spinner fa-spin"></i>';
-        formStatus.style.display = 'none';
+        submitBtn.innerHTML = '<span>Sending...</span>';
+        if (contactStatusBadge) contactStatusBadge.textContent = 'SENDING...';
+        formStatus.className = '';
+        formStatus.textContent = '';
 
-        // Get form data
         const formData = new FormData(contactForm);
-        const data = {
-            name: formData.get('name'),
-            email: formData.get('email'),
-            subject: formData.get('subject'),
-            message: formData.get('message')
-        };
+        if (formData.get('_honey')) return;
 
         try {
-            // Simulate form submission (replace with actual endpoint)
-            await new Promise(resolve => setTimeout(resolve, 2000));
-
-            // Success
-            formStatus.textContent = '✓ Message sent successfully! I\'ll get back to you soon.';
-            formStatus.className = 'success';
-            formStatus.style.display = 'block';
-            contactForm.reset();
-
-            // Hide success message after 5 seconds
-            setTimeout(() => {
-                formStatus.style.display = 'none';
-            }, 5000);
-
-        } catch (error) {
-            // Error
-            formStatus.textContent = '✗ Failed to send message. Please try again or email me directly.';
-            formStatus.className = 'error';
-            formStatus.style.display = 'block';
-        } finally {
-            // Reset button
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnText;
-        }
-    });
-}
-
-// ===== PARALLAX EFFECT =====
-window.addEventListener('scroll', () => {
-    const scrolled = window.pageYOffset;
-    const parallaxElements = document.querySelectorAll('.gradient-orb');
-
-    parallaxElements.forEach((el, index) => {
-        const speed = 0.5 + (index * 0.1);
-        el.style.transform = `translateY(${scrolled * speed}px)`;
-    });
-});
-
-// ===== REVEAL ANIMATIONS =====
-const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-            revealObserver.unobserve(entry.target);
-        }
-    });
-}, {
-    threshold: 0.1,
-    rootMargin: '0px 0px -100px 0px'
-});
-
-document.querySelectorAll('.skill-card, .project-card, .timeline-item, .education-card').forEach(el => {
-    revealObserver.observe(el);
-});
-
-// ===== LAZY LOADING IMAGES =====
-const imageObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const img = entry.target;
-            if (img.dataset.src) {
-                img.src = img.dataset.src;
-                img.removeAttribute('data-src');
+            const res = await fetch('https://formsubmit.co/ajax/mohamed.boulmaiz@univ-constantine2.dz', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    _subject: formData.get('subject'),
+                    message: formData.get('message')
+                })
+            });
+            const result = await res.json();
+            if (!res.ok || (result.success !== 'true' && result.success !== true)) {
+                throw new Error(result.message || 'Submission failed');
             }
-            imageObserver.unobserve(img);
+
+            formStatus.textContent = 'Message sent! I will reply to your email shortly.';
+            formStatus.className = 'success';
+            if (contactStatusBadge) contactStatusBadge.textContent = '200 SENT';
+            contactForm.reset();
+        } catch (err) {
+            formStatus.textContent = err?.message || 'Could not send message. Please email mohamed.boulmaiz@univ-constantine2.dz directly.';
+            formStatus.className = 'error';
+            if (contactStatusBadge) contactStatusBadge.textContent = 'ERROR';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalHTML;
         }
     });
-});
-
-document.querySelectorAll('img[data-src]').forEach(img => {
-    imageObserver.observe(img);
-});
-
-// ===== KEYBOARD NAVIGATION =====
-document.addEventListener('keydown', (e) => {
-    // ESC to close mobile menu
-    if (e.key === 'Escape' && mobileNav.classList.contains('active')) {
-        closeMobileMenu();
-    }
-
-    // Ctrl/Cmd + K to toggle theme
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        themeToggle.click();
-    }
-});
-
-// ===== PERFORMANCE OPTIMIZATION =====
-// Debounce function
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-}
-
-// Throttle function
-function throttle(func, limit) {
-    let inThrottle;
-    return function (...args) {
-        if (!inThrottle) {
-            func.apply(this, args);
-            inThrottle = true;
-            setTimeout(() => inThrottle = false, limit);
-        }
-    };
-}
-
-// Optimize scroll events
-const optimizedScroll = throttle(() => {
-    updateActiveNav();
-}, 100);
-
-window.addEventListener('scroll', optimizedScroll);
-
-// ===== PRELOADER (Optional) =====
-window.addEventListener('load', () => {
-    document.body.classList.add('loaded');
-
-    // Remove any preloader if exists
-    const preloader = document.querySelector('.preloader');
-    if (preloader) {
-        preloader.style.opacity = '0';
-        setTimeout(() => {
-            preloader.style.display = 'none';
-        }, 300);
-    }
-});
-
-// ===== CONSOLE MESSAGE =====
-console.log('%c👋 Hello there!', 'font-size: 20px; font-weight: bold; color: #667eea;');
-console.log('%cLooking for a talented developer? Let\'s connect!', 'font-size: 14px; color: #475569;');
-console.log('%c📧 mohamed.boulmaiz@univ-constantine2.dz', 'font-size: 12px; color: #667eea;');
-
-// ===== INITIALIZE =====
-document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
-    updateActiveNav();
-
-    // Add loaded class to body
-    setTimeout(() => {
-        document.body.classList.add('loaded');
-    }, 100);
-});
-
-// ===== SERVICE WORKER (Optional - for PWA) =====
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        // Uncomment to enable service worker
-        // navigator.serviceWorker.register('/sw.js')
-        //     .then(reg => console.log('Service Worker registered'))
-        //     .catch(err => console.log('Service Worker registration failed'));
-    });
-}
-
-// ===== ANALYTICS (Optional) =====
-// Add your analytics code here
-// Example: Google Analytics, Plausible, etc.
-
-// ===== ERROR HANDLING =====
-window.addEventListener('error', (e) => {
-    console.error('An error occurred:', e.error);
-    // You can send errors to an error tracking service here
-});
-
-// ===== EXPORT FOR TESTING =====
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        initTheme,
-        animateCounter,
-        debounce,
-        throttle
-    };
-}
+})();
